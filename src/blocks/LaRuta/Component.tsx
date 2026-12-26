@@ -52,7 +52,8 @@ export const LaRutaBlock: React.FC<LaRutaBlockProps & HTMLAttributes<HTMLElement
                     {proyecto.media && typeof proyecto.media === 'object' && (
                       <Media
                         fill
-                        imgClassName="h-full w-full object-cover object-center transition-transform duration-[3s] ease-out hover:scale-[1.03]"
+                        objectFit="contain-blur"
+                        imgClassName="transition-transform duration-[3s] ease-out hover:scale-[1.03]"
                         resource={proyecto.media}
                       />
                     )}

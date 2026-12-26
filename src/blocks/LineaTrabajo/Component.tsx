@@ -51,7 +51,8 @@ export const LineaTrabajoBlock: React.FC<LineaTrabajoBlockProps & HTMLAttributes
             {media && media.length === 1 && media[0]?.image && typeof media[0].image === 'object' && (
               <Media
                 fill
-                imgClassName="h-full w-full object-cover transition-transform duration-[2.5s] ease-out hover:scale-[1.04]"
+                objectFit="contain-blur"
+                imgClassName="transition-transform duration-[2.5s] ease-out hover:scale-[1.04]"
                 resource={media[0].image}
               />
             )}
@@ -67,12 +68,14 @@ export const LineaTrabajoBlock: React.FC<LineaTrabajoBlockProps & HTMLAttributes
                   (entry, i) =>
                     entry.image &&
                     typeof entry.image === 'object' && (
-                      <Media
-                        key={entry.id ?? i}
-                        fill
-                        imgClassName="h-full w-full object-cover transition-transform duration-[2.5s] ease-out hover:scale-[1.04]"
-                        resource={entry.image}
-                      />
+                      <div key={entry.id ?? i} className="relative h-full w-full">
+                        <Media
+                          fill
+                          objectFit="contain-blur"
+                          imgClassName="transition-transform duration-[2.5s] ease-out hover:scale-[1.04]"
+                          resource={entry.image}
+                        />
+                      </div>
                     ),
                 )}
               />

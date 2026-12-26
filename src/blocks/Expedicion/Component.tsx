@@ -86,7 +86,8 @@ export const ExpedicionBlock: React.FC<ExpedicionBlockProps & HTMLAttributes<HTM
                     typeof stop.media[0].image === 'object' && (
                       <Media
                         fill
-                        imgClassName="h-full w-full object-cover transition-transform duration-[2.5s] ease-out hover:scale-[1.04]"
+                        objectFit="contain-blur"
+                        imgClassName="transition-transform duration-[2.5s] ease-out hover:scale-[1.04]"
                         resource={stop.media[0].image}
                       />
                     )}
@@ -102,12 +103,14 @@ export const ExpedicionBlock: React.FC<ExpedicionBlockProps & HTMLAttributes<HTM
                         (entry, j) =>
                           entry.image &&
                           typeof entry.image === 'object' && (
-                            <Media
-                              key={entry.id ?? j}
-                              fill
-                              imgClassName="h-full w-full object-cover transition-transform duration-[2.5s] ease-out hover:scale-[1.04]"
-                              resource={entry.image}
-                            />
+                            <div key={entry.id ?? j} className="relative h-full w-full">
+                              <Media
+                                fill
+                                objectFit="contain-blur"
+                                imgClassName="transition-transform duration-[2.5s] ease-out hover:scale-[1.04]"
+                                resource={entry.image}
+                              />
+                            </div>
                           ),
                       )}
                     />

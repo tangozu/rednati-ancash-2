@@ -39,7 +39,8 @@ export const SeccionesBlock: React.FC<SeccionesBlockProps & HTMLAttributes<HTMLE
                   {item.media && item.media.length === 1 && item.media[0]?.image && typeof item.media[0].image === 'object' && (
                     <Media
                       fill
-                      imgClassName="h-full w-full object-cover object-center transition-transform duration-[3s] ease-out hover:scale-[1.03]"
+                      objectFit="contain-blur"
+                      imgClassName="transition-transform duration-[3s] ease-out hover:scale-[1.03]"
                       resource={item.media[0].image}
                     />
                   )}
@@ -55,12 +56,9 @@ export const SeccionesBlock: React.FC<SeccionesBlockProps & HTMLAttributes<HTMLE
                         (entry, i) =>
                           entry.image &&
                           typeof entry.image === 'object' && (
-                            <Media
-                              key={entry.id ?? i}
-                              fill
-                              imgClassName="h-full w-full object-cover object-center"
-                              resource={entry.image}
-                            />
+                            <div key={entry.id ?? i} className="relative h-full w-full">
+                              <Media fill objectFit="contain-blur" resource={entry.image} />
+                            </div>
                           ),
                       )}
                     />

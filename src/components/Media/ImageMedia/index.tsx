@@ -96,6 +96,31 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
         .map(([, value]) => `(max-width: ${value}px) ${value * 2}w`)
         .join(', ')
 
+  const objectPosition = `${focalX ?? 50}% ${focalY ?? 50}%`
+
+  if (objectFit === 'contain-blur') {
+    return (
+      <div className={cn('relative h-full w-full overflow-hidden', pictureClassName)}>
+        <img
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
+          src={src as string}
+          style={{ objectPosition }}
+        />
+        <img
+          alt={alt || ''}
+          className={cn('relative h-full w-full object-contain', imgClassName)}
+          loading={loading}
+          sizes={sizes}
+          src={src as string}
+          style={{ objectPosition }}
+          fetchPriority={priority ? 'high' : 'auto'}
+        />
+      </div>
+    )
+  }
+
   return (
     <picture className={cn(pictureClassName)}>
       <img
@@ -106,7 +131,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
         sizes={sizes}
         src={src as string}
         width={!fill ? width : undefined}
-        style={{ objectFit, objectPosition: `${focalX ?? 50}% ${focalY ?? 50}%` }}
+        style={{ objectFit, objectPosition }}
         fetchPriority={priority ? 'high' : 'auto'}
       />
     </picture>

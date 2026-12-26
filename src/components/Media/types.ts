@@ -13,7 +13,7 @@ export interface Props {
   onClick?: () => void
   onLoad?: () => void
   loading?: 'lazy' | 'eager' // for NextImage only
-  objectFit?: 'cover' | 'contain' // for ImageMedia only, defaults to 'cover'
+  objectFit?: 'cover' | 'contain' | 'contain-blur' // for ImageMedia only, defaults to 'cover'. 'contain-blur' requires `fill` and shows the full image with a blurred, cropped copy of itself filling the gaps instead of empty space
   priority?: boolean // for NextImage only
   ref?: Ref<HTMLImageElement | HTMLVideoElement | null>
   resource?: MediaType | string | number | null // for Payload media
