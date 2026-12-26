@@ -6,6 +6,7 @@ import { Plus } from 'lucide-react'
 
 import { Media } from '@/components/Media'
 import { Carousel } from '@/components/Carousel'
+import { ClipReveal } from '@/components/Reveal'
 import { cn } from '@/utilities/ui'
 import { EditableText } from '@/components/admin/VisualEditor/EditableText'
 import { EditableImage } from '@/components/admin/VisualEditor/EditableImage'
@@ -56,12 +57,17 @@ export const SeccionesAdminItem: React.FC<Props> = ({ itemPath }) => {
       </div>
 
       <div className="order-2 grid grid-cols-1 items-start md:grid-cols-2">
-        <div
+        <ClipReveal
           className={cn(
-            'relative aspect-3/4 overflow-hidden rounded-2xl bg-media-placeholder md:aspect-auto md:min-h-175 mb-16 md:mb-0',
+            'aspect-3/4 overflow-hidden rounded-2xl bg-media-placeholder md:aspect-auto md:min-h-175 mb-16 md:mb-0',
             imageOnRight ? 'order-1 md:order-2' : 'order-1',
           )}
         >
+          {/* `ClipReveal` wraps children in an absolutely-positioned div — not just
+              decorative, it's load-bearing: percentage heights (`h-full` on the image below)
+              don't resolve against a parent sized only by `md:min-h-175` (a CSS quirk — that
+              works for position:absolute descendants but not normal-flow ones), so swapping
+              this for a plain `div` silently breaks the blurred-padding image fit. */}
           {mediaRows.length === 0 && <AddMediaTile onAdd={handleAddMedia} />}
 
           {mediaRows.length === 1 && (
@@ -102,7 +108,7 @@ export const SeccionesAdminItem: React.FC<Props> = ({ itemPath }) => {
               closeDrawer()
             }}
           />
-        </div>
+        </ClipReveal>
 
         <div
           className={cn(
@@ -151,7 +157,7 @@ const MediaRowPreview: React.FC<{ rowPath: string }> = ({ rowPath }) => {
   useEffect(() => {
     if (!image || typeof image !== 'string') return
     let cancelled = false
-    fetch(`/api/media/${image}?depth=0`, { credentials: 'same-origin' })
+    fetch(`/api/media/${image}/with-edit`, { credentials: 'same-origin' })
       .then((res) => res.json())
       .then((doc) => {
         if (!cancelled) setFetchedDoc(doc)

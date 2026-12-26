@@ -22,6 +22,16 @@ import { useActiveTab } from './useActiveTab'
  * is that this *replaces* the field-by-field form with the page itself, not sit beside it
  * as a preview panel. The document's own save/publish controls in the header are untouched.
  *
+ * Payload's admin sets the page's own root `font-size` to 13px (its own UI density), but
+ * every block component's Tailwind classes are `rem`-based assuming the site's real root —
+ * the browser default 16px, which the site never overrides (see `globals.css`). `rem` is
+ * always relative to the *root* element, not the nearest ancestor, so nothing short of
+ * overriding `html`'s font-size actually fixes it — scoped to the takeover attribute so it
+ * only kicks in once the real document form (which assumes the 13px base) is hidden.
+ * Without this, every rem-sized thing in the preview — carousel arrow buttons, blur radius,
+ * `aspect-3/4`'s mobile/desktop breakpoint math, spacing — renders ~19% smaller than it
+ * actually does on the public site, since 13/16 ≈ 0.8125.
+ *
  * The Hero used to be its own tab (a separate `hero` field); it's a regular `defaultHero`
  * block in `layout` now, so there's no special-casing for it here beyond which component
  * renders it — same as any other block type.
@@ -62,40 +72,51 @@ export const VisualEditor: React.FC = () => {
         /* Content active: collapse the tab panel (replaced below by the real page render)
            but keep the tab nav bar itself so SEO stays one click away. Stack it above the
            full-width page instead of squeezing beside it. */
+        html[data-visual-editor-takeover] { font-size: 16px; }
         html[data-visual-editor-takeover] .collection-edit__main-wrapper { flex-direction: column !important; align-items: stretch !important; }
         html[data-visual-editor-takeover] .collection-edit__main { width: 100% !important; max-width: none !important; flex: 0 0 auto !important; }
         html[data-visual-editor-takeover] .collection-edit__main-wrapper > :last-child { width: 100% !important; max-width: none !important; }
         html[data-visual-editor-takeover] .tabs-field__content-wrap { display: none !important; }
       `}</style>
-      <EditorSidebar activeTab={activeTab} />
-      <div>
-        {rows.map((row, i) => {
-          const blockType = row.blockType
-          const bg = i % 2 === 1 ? 'bg-bg' : 'bg-panel'
+      {/* Only renders while Content is active — otherwise this sits beside the SEO tab's own
+          form like an unwanted live-preview pane, since this component is unconditionally
+          mounted (it's wired as the edit view's `livePreview.Component`, not tab-scoped). */}
+      {activeTab === 'Content' && (
+        <>
+          <EditorSidebar />
+          <div>
+            {rows.map((row, i) => {
+              const blockType = row.blockType
+              const bg = i % 2 === 1 ? 'bg-bg' : 'bg-panel'
 
-          if (blockType === 'defaultHero') {
-            return <HeroAdminPreview key={row.id ?? i} fieldPath={`layout.${i}`} />
-          }
+              if (blockType === 'defaultHero') {
+                return <HeroAdminPreview key={row.id ?? i} fieldPath={`layout.${i}`} />
+              }
 
-          if (blockType === 'secciones') {
-            return (
-              <SeccionesBlock
-                key={row.id ?? i}
-                blockType="secciones"
-                fieldPath={`layout.${i}`}
-                items={[]}
-                className={cn('py-24', bg)}
-              />
-            )
-          }
+              if (blockType === 'secciones') {
+                return (
+                  <SeccionesBlock
+                    key={row.id ?? i}
+                    blockType="secciones"
+                    fieldPath={`layout.${i}`}
+                    items={[]}
+                    className={cn('py-24', bg)}
+                  />
+                )
+              }
 
-          return (
-            <div key={row.id ?? i} className={cn('py-24 px-6 text-center text-sm opacity-60', bg)}>
-              Vista previa aún no disponible en el editor visual para este bloque ({blockType})
-            </div>
-          )
-        })}
-      </div>
+              return (
+                <div
+                  key={row.id ?? i}
+                  className={cn('py-24 px-6 text-center text-sm opacity-60', bg)}
+                >
+                  Vista previa aún no disponible en el editor visual para este bloque ({blockType})
+                </div>
+              )
+            })}
+          </div>
+        </>
+      )}
     </InAdminPanelProvider>
   )
 }

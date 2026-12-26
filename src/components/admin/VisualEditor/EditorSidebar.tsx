@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { useForm, useFormFields } from '@payloadcms/ui'
+import { Blocks, X } from 'lucide-react'
 
 const BLOCK_LABELS: Record<string, string> = {
   defaultHero: 'Hero',
@@ -17,48 +18,65 @@ const BLOCK_LABELS: Record<string, string> = {
 }
 
 /**
- * Collapsible panel that stands in for the Content tab's own field controls — the visual
+ * Collapsible overlay that stands in for the Content tab's own field controls — the visual
  * editor hides its real field form (see `VisualEditor/index.tsx`), so without this there'd
  * be no way to add a new block or remove one (the Hero included, since it's a `defaultHero`
- * block like any other now, not a separate field/tab). Renders nothing while the SEO tab is
- * active, since that tab still shows its own real form.
+ * block like any other now, not a separate field/tab). Floats over the page preview as a
+ * fixed-position panel (toggled by its own tab, not inline in the document flow) rather than
+ * reserving a permanent full-width strip at the top, since the latter pushed the entire page
+ * preview down and read as part of the page itself rather than an editing tool. The parent
+ * only mounts this while the Content tab is active (see `VisualEditor/index.tsx`).
  */
-export const EditorSidebar: React.FC<{ activeTab: string | undefined }> = ({ activeTab }) => {
-  const [open, setOpen] = useState(true)
-
-  if (activeTab !== 'Content') return null
+export const EditorSidebar: React.FC = () => {
+  const [open, setOpen] = useState(false)
 
   return (
-    <div
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 20,
-        background: 'var(--theme-elevation-50)',
-        borderBottom: '1px solid var(--theme-elevation-150)',
-      }}
-    >
+    <div style={{ position: 'fixed', right: 0, top: '40%', zIndex: 30 }}>
       <button
+        aria-label={open ? 'Ocultar bloques de la página' : 'Mostrar bloques de la página'}
         onClick={() => setOpen((v) => !v)}
         style={{
           display: 'flex',
-          width: '100%',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0.75rem 1.5rem',
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          font: 'inherit',
+          gap: 8,
+          padding: '0.75rem 0.9rem',
+          borderRadius: open ? '8px 0 0 8px' : '8px 0 0 8px',
+          border: '1px solid var(--theme-elevation-150)',
+          borderRight: open ? 'none' : undefined,
+          background: 'var(--theme-elevation-50)',
           color: 'var(--theme-text)',
+          cursor: 'pointer',
+          boxShadow: '-2px 0 8px rgba(0,0,0,0.15)',
+          writingMode: open ? 'horizontal-tb' : 'vertical-rl',
+          fontSize: 13,
+          fontWeight: 600,
         }}
         type="button"
       >
-        <span style={{ fontWeight: 600, fontSize: 13 }}>Bloques de la página</span>
-        <span>{open ? '▴' : '▾'}</span>
+        {open ? <X size={16} /> : <Blocks size={16} />}
+        {!open && 'Bloques de la página'}
       </button>
+
       {open && (
-        <div style={{ padding: '0 1.5rem 1.25rem' }}>
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: '100%',
+            width: 320,
+            maxHeight: '70vh',
+            overflowY: 'auto',
+            padding: '1.25rem',
+            borderRadius: '8px 0 0 8px',
+            border: '1px solid var(--theme-elevation-150)',
+            borderRight: 'none',
+            background: 'var(--theme-elevation-50)',
+            boxShadow: '-2px 0 8px rgba(0,0,0,0.15)',
+          }}
+        >
+          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 12 }}>
+            Bloques de la página
+          </div>
           <BlockManager />
         </div>
       )}

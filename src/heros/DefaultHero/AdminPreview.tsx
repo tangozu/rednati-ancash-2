@@ -81,7 +81,7 @@ const HeroImageResolver: React.FC<{
       return
     }
     let cancelled = false
-    fetch(`/api/media/${image}?depth=0`, { credentials: 'same-origin' })
+    fetch(`/api/media/${image}/with-edit`, { credentials: 'same-origin' })
       .then((res) => res.json())
       .then((doc) => {
         if (!cancelled) onResolve(doc)
