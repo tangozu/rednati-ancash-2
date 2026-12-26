@@ -7,12 +7,25 @@ import { Carousel } from '@/components/Carousel'
 import { cn } from '@/utilities/ui'
 import { ClipReveal, Reveal } from '@/components/Reveal'
 import RichText from '@/components/RichText'
+import { useFormFields } from '@payloadcms/ui'
+import { useInAdminPanel } from '@/utilities/InAdminPanelContext'
+import { SeccionesAdminItem } from './AdminItem'
 
-export const SeccionesBlock: React.FC<SeccionesBlockProps & HTMLAttributes<HTMLElement>> = ({
-  items,
-  className,
-  id,
-}) => {
+type Props = SeccionesBlockProps &
+  HTMLAttributes<HTMLElement> & {
+    /** Base form path for this block row (e.g. `layout.2`) — only used in the visual editor. */
+    fieldPath?: string
+  }
+
+export const SeccionesBlock: React.FC<Props> = ({ items, className, id, fieldPath }) => {
+  const inAdminPanel = useInAdminPanel()
+
+  if (inAdminPanel && fieldPath) {
+    return (
+      <SeccionesAdminBlock className={className} id={id} itemsPath={`${fieldPath}.items`} />
+    )
+  }
+
   return (
     <section id={id} className={cn(className)}>
       <div className="mx-auto container flex flex-col gap-24">
@@ -101,6 +114,24 @@ export const SeccionesBlock: React.FC<SeccionesBlockProps & HTMLAttributes<HTMLE
             </div>
           )
         })}
+      </div>
+    </section>
+  )
+}
+
+const SeccionesAdminBlock: React.FC<{ className?: string; id?: string; itemsPath: string }> = ({
+  className,
+  id,
+  itemsPath,
+}) => {
+  const rows = useFormFields(([fields]) => fields?.[itemsPath]?.rows) ?? []
+
+  return (
+    <section id={id} className={cn(className)}>
+      <div className="mx-auto container flex flex-col gap-24">
+        {rows.map((row, i) => (
+          <SeccionesAdminItem key={row.id ?? i} itemPath={`${itemsPath}.${i}`} />
+        ))}
       </div>
     </section>
   )

@@ -43,6 +43,15 @@ export const Pages: CollectionConfig<'pages'> = {
           req,
         }),
     },
+    components: {
+      views: {
+        edit: {
+          livePreview: {
+            Component: '@/components/admin/VisualEditor#VisualEditor',
+          },
+        },
+      },
+    },
     preview: (data, { req }) =>
       generatePreviewPath({
         slug: data?.slug as string,
