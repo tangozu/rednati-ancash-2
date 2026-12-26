@@ -165,8 +165,9 @@ const PaginaRow: React.FC<{
             background: 'transparent',
             border: 'none',
             color: 'var(--theme-text)',
-            flex: 1,
+            flex: '1 1 0%',
             fontSize: 13,
+            minWidth: 0,
             outline: 'none',
           }}
           value={label ?? ''}

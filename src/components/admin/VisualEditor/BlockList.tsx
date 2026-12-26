@@ -75,7 +75,8 @@ export const BlockList: React.FC<Props> = ({ options, path, renderExpanded }) =>
         <select
           onChange={(e) => setNewBlockType(e.target.value)}
           style={{
-            flex: 1,
+            flex: '1 1 0%',
+            minWidth: 0,
             padding: '0.5rem',
             borderRadius: 6,
             border: '1px solid var(--theme-elevation-150)',
@@ -176,7 +177,15 @@ const BlockRow: React.FC<{
         >
           <GripVertical size={14} />
         </button>
-        <span style={{ flex: 1 }}>
+        <span
+          style={{
+            flex: '1 1 0%',
+            minWidth: 0,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
           {index + 1}. {label}
         </span>
         <button

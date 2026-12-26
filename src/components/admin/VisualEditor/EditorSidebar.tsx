@@ -115,7 +115,19 @@ export const EditorSidebar: React.FC = () => {
             </button>
           </div>
 
-          <div style={{ overflowY: 'auto', padding: '1rem' }}>
+          {/* flex:1 + minHeight:0 is load-bearing — without it a flex column's child won't
+              shrink below its content size, so this would grow past the panel's maxHeight
+              and get clipped by its overflow:hidden instead of scrolling internally, putting
+              the "Agregar bloque" button (at the end of the list) out of reach. */}
+          <div
+            style={{
+              flex: '1 1 auto',
+              minHeight: 0,
+              overflowX: 'hidden',
+              overflowY: 'auto',
+              padding: '1rem',
+            }}
+          >
             <BlockList
               options={BLOCK_LABELS}
               path="layout"
