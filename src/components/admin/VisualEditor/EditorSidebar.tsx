@@ -39,7 +39,21 @@ export const EditorSidebar: React.FC = () => {
   const [open, setOpen] = useState(false)
 
   return (
-    <div style={{ position: 'fixed', right: 0, top: '40%', zIndex: 30 }}>
+    // `top: '40%'` alone is fine for the collapsed tab, but the open panel needs its BOTTOM
+    // bounded too — with only a top offset, its own `maxHeight` measures from that offset,
+    // not from the viewport, so a tall panel (long block lists, expanded Book pages) can
+    // extend past the bottom of the screen with no way to scroll it back into view. Bounding
+    // both top and bottom on this wrapper while open gives it a real, viewport-relative
+    // height the panel's internal flex/scroll can actually fill.
+    <div
+      style={{
+        bottom: open ? '5vh' : 'auto',
+        position: 'fixed',
+        right: 0,
+        top: open ? '5vh' : '40%',
+        zIndex: 30,
+      }}
+    >
       {!open && (
         <button
           aria-label="Mostrar bloques de la página"
@@ -75,7 +89,7 @@ export const EditorSidebar: React.FC = () => {
             boxShadow: '-4px 0 16px rgba(0,0,0,0.2)',
             display: 'flex',
             flexDirection: 'column',
-            maxHeight: '75vh',
+            height: '100%',
             overflow: 'hidden',
             width: 340,
           }}
