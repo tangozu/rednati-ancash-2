@@ -60,4 +60,7 @@
 
 - [x] agregar iconos a los numeros la ruta
 
+# comentarios post-entrega:
+## Sun 20-12-26
+
 compilaaa
