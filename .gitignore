@@ -20,5 +20,7 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-blob_storage
+
+blob_storage/
 .direnv
+tsconfig.tsbuildinfo
