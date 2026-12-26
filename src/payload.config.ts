@@ -4,6 +4,7 @@ import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Media } from './collections/Media'
+import { MediaEdits } from './collections/MediaEdits'
 import { Pages } from './collections/Pages'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
@@ -83,7 +84,7 @@ export default buildConfig({
       maxPoolSize: 5
     }
   }),
-  collections: [Pages, Media, Users],
+  collections: [Pages, Media, MediaEdits, Users],
   cors: [getServerSideURL()].filter(Boolean),
   plugins: [
     ...plugins,
@@ -91,6 +92,13 @@ export default buildConfig({
       collections: {
         media: {
           disableLocalStorage: true,
+        },
+        'media-edits': {
+          disableLocalStorage: true,
+          // Edits are uploaded under the original's own filename (sanitized from the same
+          // source), so without a distinct prefix an edit's key collides with — and
+          // overwrites — the original's object in the (flat) bucket namespace.
+          prefix: 'media-edits',
         },
         imports: {
           disableLocalStorage: true
@@ -110,7 +118,7 @@ export default buildConfig({
       }
     }),
     imageConverterPlugin({
-      collections: [Media.slug],
+      collections: [Media.slug, MediaEdits.slug],
       defaultFormat: 'webp',
       quality: 80,
       maxFileSize: 50 * 1024 * 1024, // 50 MB

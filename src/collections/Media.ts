@@ -10,6 +10,11 @@ import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import { applyMediaEdit } from './MediaEdits/hooks/applyMediaEdit'
+import { clampUploadEditsCrop } from './MediaEdits/hooks/clampUploadEditsCrop'
+import { deleteOrphanedEdit } from './MediaEdits/hooks/deleteOrphanedEdit'
+import { redirectCreateCropToEdit } from './MediaEdits/hooks/redirectCreateCropToEdit'
+import { redirectReplaceToEdit } from './MediaEdits/hooks/redirectReplaceToEdit'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -23,7 +28,25 @@ export const Media: CollectionConfig = {
     read: anyone,
     update: authenticated,
   },
+  hooks: {
+    beforeOperation: [clampUploadEditsCrop],
+    beforeChange: [redirectReplaceToEdit],
+    afterChange: [redirectCreateCropToEdit],
+    afterRead: [applyMediaEdit],
+    afterDelete: [deleteOrphanedEdit],
+  },
   fields: [
+    {
+      name: 'mediaEditStatus',
+      type: 'ui',
+      label: 'Estado de edición',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: '@/components/admin/MediaEditStatus#MediaEditStatus',
+        },
+      },
+    },
     {
       name: 'alt',
       type: 'text',
