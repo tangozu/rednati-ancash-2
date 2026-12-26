@@ -99,6 +99,9 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
   const objectPosition = `${focalX ?? 50}% ${focalY ?? 50}%`
 
   if (objectFit === 'contain-blur') {
+    // The foreground layer is always centered, ignoring the focal point: `object-contain`
+    // never crops, so any non-center position here just shifts the image inside its box,
+    // making the blurred padding wider on one side than the other.
     return (
       <div className={cn('relative h-full w-full overflow-hidden', pictureClassName)}>
         <img
@@ -114,7 +117,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
           loading={loading}
           sizes={sizes}
           src={src as string}
-          style={{ objectPosition }}
+          style={{ objectPosition: 'center' }}
           fetchPriority={priority ? 'high' : 'auto'}
         />
       </div>
