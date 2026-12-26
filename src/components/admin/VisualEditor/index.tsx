@@ -77,6 +77,27 @@ export const VisualEditor: React.FC = () => {
         html[data-visual-editor-takeover] .collection-edit__main { width: 100% !important; max-width: none !important; flex: 0 0 auto !important; }
         html[data-visual-editor-takeover] .collection-edit__main-wrapper > :last-child { width: 100% !important; max-width: none !important; }
         html[data-visual-editor-takeover] .tabs-field__content-wrap { display: none !important; }
+
+        /* EditableText sets data-placeholder but nothing rendered it — empty editable fields
+           looked identical to "this block has no text here", not "click to add text". Also
+           matches ":has(> br:only-child)" — deleting all text from a contentEditable leaves a
+           stray <br> behind (a browser quirk), which ":empty" alone doesn't match, and
+           EditableText's sync effect skips clearing it since textContent is already "" either
+           way (see EditableText.tsx). */
+        html[data-visual-editor-takeover] [data-placeholder]:empty,
+        html[data-visual-editor-takeover] [data-placeholder]:has(> br:only-child) {
+          display: inline-block;
+          min-width: 2em;
+          outline: 1px dashed color-mix(in srgb, var(--color-cream, #794737) 50%, transparent);
+          outline-offset: 4px;
+          border-radius: 2px;
+        }
+        html[data-visual-editor-takeover] [data-placeholder]:empty::before,
+        html[data-visual-editor-takeover] [data-placeholder]:has(> br:only-child)::before {
+          content: attr(data-placeholder);
+          opacity: 0.5;
+          pointer-events: none;
+        }
       `}</style>
       {/* Only renders while Content is active — otherwise this sits beside the SEO tab's own
           form like an unwanted live-preview pane, since this component is unconditionally

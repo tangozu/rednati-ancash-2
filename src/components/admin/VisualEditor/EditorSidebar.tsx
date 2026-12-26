@@ -1,8 +1,10 @@
 'use client'
 
 import React, { useState } from 'react'
-import { useForm, useFormFields } from '@payloadcms/ui'
 import { Blocks, X } from 'lucide-react'
+
+import { BlockList } from './BlockList'
+import { PaginasManager } from './PaginasManager'
 
 const BLOCK_LABELS: Record<string, string> = {
   defaultHero: 'Hero',
@@ -16,6 +18,12 @@ const BLOCK_LABELS: Record<string, string> = {
   contacto: 'Contacto',
   book: 'Libro',
 }
+
+// Book can't nest itself (see src/blocks/blockList.ts) — its pages pick from every other
+// ordinary content block, not the Hero either (a page of a book isn't the top of the site).
+const NESTED_BLOCK_LABELS: Record<string, string> = Object.fromEntries(
+  Object.entries(BLOCK_LABELS).filter(([slug]) => slug !== 'book' && slug !== 'defaultHero'),
+)
 
 /**
  * Collapsible overlay that stands in for the Content tab's own field controls — the visual
@@ -32,149 +40,94 @@ export const EditorSidebar: React.FC = () => {
 
   return (
     <div style={{ position: 'fixed', right: 0, top: '40%', zIndex: 30 }}>
-      <button
-        aria-label={open ? 'Ocultar bloques de la página' : 'Mostrar bloques de la página'}
-        onClick={() => setOpen((v) => !v)}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '0.75rem 0.9rem',
-          borderRadius: open ? '8px 0 0 8px' : '8px 0 0 8px',
-          border: '1px solid var(--theme-elevation-150)',
-          borderRight: open ? 'none' : undefined,
-          background: 'var(--theme-elevation-50)',
-          color: 'var(--theme-text)',
-          cursor: 'pointer',
-          boxShadow: '-2px 0 8px rgba(0,0,0,0.15)',
-          writingMode: open ? 'horizontal-tb' : 'vertical-rl',
-          fontSize: 13,
-          fontWeight: 600,
-        }}
-        type="button"
-      >
-        {open ? <X size={16} /> : <Blocks size={16} />}
-        {!open && 'Bloques de la página'}
-      </button>
+      {!open && (
+        <button
+          aria-label="Mostrar bloques de la página"
+          onClick={() => setOpen(true)}
+          style={{
+            alignItems: 'center',
+            background: 'var(--theme-elevation-50)',
+            border: '1px solid var(--theme-elevation-150)',
+            borderRadius: '8px 0 0 8px',
+            boxShadow: '-2px 0 8px rgba(0,0,0,0.15)',
+            color: 'var(--theme-text)',
+            cursor: 'pointer',
+            display: 'flex',
+            fontSize: 13,
+            fontWeight: 600,
+            gap: 8,
+            padding: '0.75rem 0.9rem',
+            writingMode: 'vertical-rl',
+          }}
+          type="button"
+        >
+          <Blocks size={16} style={{ writingMode: 'horizontal-tb' }} />
+          Bloques de la página
+        </button>
+      )}
 
       {open && (
         <div
           style={{
-            position: 'absolute',
-            top: 0,
-            right: '100%',
-            width: 320,
-            maxHeight: '70vh',
-            overflowY: 'auto',
-            padding: '1.25rem',
-            borderRadius: '8px 0 0 8px',
-            border: '1px solid var(--theme-elevation-150)',
-            borderRight: 'none',
             background: 'var(--theme-elevation-50)',
-            boxShadow: '-2px 0 8px rgba(0,0,0,0.15)',
+            border: '1px solid var(--theme-elevation-150)',
+            borderRadius: 10,
+            boxShadow: '-4px 0 16px rgba(0,0,0,0.2)',
+            display: 'flex',
+            flexDirection: 'column',
+            maxHeight: '75vh',
+            overflow: 'hidden',
+            width: 340,
           }}
         >
-          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 12 }}>
-            Bloques de la página
-          </div>
-          <BlockManager />
-        </div>
-      )}
-    </div>
-  )
-}
-
-const BlockManager: React.FC = () => {
-  const rows = useFormFields(([fields]) => fields?.layout?.rows) ?? []
-  const { addFieldRow, removeFieldRow } = useForm()
-  const [newBlockType, setNewBlockType] = useState('')
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {rows.map((row, i) => (
           <div
-            key={row.id ?? i}
             style={{
-              display: 'flex',
               alignItems: 'center',
+              borderBottom: '1px solid var(--theme-elevation-150)',
+              display: 'flex',
+              flex: '0 0 auto',
               justifyContent: 'space-between',
-              padding: '0.5rem 0.75rem',
-              borderRadius: 4,
-              border: '1px solid var(--theme-elevation-150)',
-              fontSize: 13,
+              padding: '0.9rem 1rem',
             }}
           >
-            <span>
-              {i + 1}. {BLOCK_LABELS[row.blockType ?? ''] ?? row.blockType}
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600 }}>
+              <Blocks size={16} />
+              Bloques de la página
             </span>
             <button
-              aria-label="Eliminar bloque"
-              onClick={() => removeFieldRow({ path: 'layout', rowIndex: i })}
+              aria-label="Cerrar"
+              onClick={() => setOpen(false)}
               style={{
+                alignItems: 'center',
+                background: 'var(--theme-elevation-100)',
                 border: 'none',
-                background: 'none',
-                color: 'var(--theme-error-500)',
+                borderRadius: 6,
+                color: 'var(--theme-text)',
                 cursor: 'pointer',
-                fontSize: 13,
+                display: 'flex',
+                height: 26,
+                justifyContent: 'center',
+                width: 26,
               }}
               type="button"
             >
-              Eliminar
+              <X size={14} />
             </button>
           </div>
-        ))}
-      </div>
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <select
-          onChange={(e) => setNewBlockType(e.target.value)}
-          style={{
-            flex: 1,
-            padding: '0.5rem',
-            borderRadius: 4,
-            border: '1px solid var(--theme-elevation-150)',
-            background: 'var(--theme-input-bg)',
-            color: 'var(--theme-text)',
-            fontSize: 13,
-          }}
-          value={newBlockType}
-        >
-          <option value="">Elegir tipo de bloque…</option>
-          {Object.entries(BLOCK_LABELS).map(([slug, label]) => (
-            <option key={slug} value={slug}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <button
-          disabled={!newBlockType}
-          onClick={() => {
-            if (!newBlockType) return
-            // schemaPath is required by the type but unused by the ADD_ROW reducer itself.
-            addFieldRow({
-              path: 'layout',
-              blockType: newBlockType,
-              rowIndex: rows.length,
-              schemaPath: 'layout',
-            })
-            setNewBlockType('')
-          }}
-          style={{
-            padding: '0.5rem 0.9rem',
-            borderRadius: 4,
-            border: 'none',
-            background: 'var(--theme-success-500)',
-            color: 'white',
-            cursor: newBlockType ? 'pointer' : 'not-allowed',
-            fontSize: 13,
-            opacity: newBlockType ? 1 : 0.5,
-          }}
-          type="button"
-        >
-          Agregar bloque
-        </button>
-      </div>
+          <div style={{ overflowY: 'auto', padding: '1rem' }}>
+            <BlockList
+              options={BLOCK_LABELS}
+              path="layout"
+              renderExpanded={(row, i) =>
+                row.blockType === 'book' ? (
+                  <PaginasManager nestedOptions={NESTED_BLOCK_LABELS} path={`layout.${i}.paginas`} />
+                ) : undefined
+              }
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
