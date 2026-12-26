@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { ImagePlus } from 'lucide-react'
 
 type Props = {
   onAdd: () => void
@@ -24,18 +25,20 @@ export const AddMediaTile: React.FC<Props> = ({ onAdd }) => (
       style={{
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center',
-        height: 48,
-        width: 48,
+        gap: 8,
+        padding: '0.6rem 1.1rem',
         borderRadius: '9999px',
-        background: 'white',
+        background: 'var(--color-cream, #794737)',
+        color: 'var(--color-bg, #fff7e0)',
         border: 'none',
         cursor: 'pointer',
-        fontSize: 24,
+        fontSize: 13,
+        fontWeight: 600,
       }}
       type="button"
     >
-      +
+      <ImagePlus size={16} />
+      Agregar imagen
     </button>
   </div>
 )

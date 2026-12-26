@@ -1,3 +1,5 @@
+'use client'
+
 import React, { HTMLAttributes } from 'react'
 
 import type { SeccionesBlock as SeccionesBlockProps } from '@/payload-types'

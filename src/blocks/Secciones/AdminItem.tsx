@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { useField, useForm, useFormFields, useListDrawer } from '@payloadcms/ui'
+import { Plus } from 'lucide-react'
 
 import { Media } from '@/components/Media'
 import { Carousel } from '@/components/Carousel'
@@ -70,11 +71,11 @@ export const SeccionesAdminItem: React.FC<Props> = ({ itemPath }) => {
               </EditableImage>
               <button
                 aria-label="Agregar otra imagen"
-                className="absolute bottom-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg"
+                className="absolute bottom-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-cream text-bg shadow-md transition-transform hover:scale-105"
                 onClick={handleAddMedia}
                 type="button"
               >
-                +
+                <Plus size={18} />
               </button>
             </>
           )}

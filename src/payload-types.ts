@@ -179,42 +179,8 @@ export interface PayloadMcpApiKeyAuthOperations {
 export interface Page {
   id: string;
   title: string;
-  hero: {
-    type: 'default';
-    defaultHeroFields?: {
-      imagenesDeFondo: {
-        image: string | Media;
-        id?: string | null;
-      }[];
-      region: string;
-      highlight: string;
-      title: string;
-      subtitleV2: {
-        root: {
-          type: string;
-          children: {
-            type: any;
-            version: number;
-            [k: string]: unknown;
-          }[];
-          direction: ('ltr' | 'rtl') | null;
-          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-          indent: number;
-          version: number;
-        };
-        [k: string]: unknown;
-      };
-      emailContact: {
-        email: string;
-      };
-      whatsappContact?: {
-        phone?: string | null;
-      };
-      duration: string;
-      location: string;
-    };
-  };
   layout: (
+    | DefaultHeroBlock
     | ManifiestoBlock
     | LaRutaBlock
     | RouteMapBlock
@@ -242,6 +208,45 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DefaultHeroBlock".
+ */
+export interface DefaultHeroBlock {
+  imagenesDeFondo: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  region: string;
+  highlight: string;
+  title: string;
+  subtitleV2: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  emailContact: {
+    email: string;
+  };
+  whatsappContact?: {
+    phone?: string | null;
+  };
+  duration: string;
+  location: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'defaultHero';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1204,40 +1209,10 @@ export interface PayloadMigration {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
-  hero?:
-    | T
-    | {
-        type?: T;
-        defaultHeroFields?:
-          | T
-          | {
-              imagenesDeFondo?:
-                | T
-                | {
-                    image?: T;
-                    id?: T;
-                  };
-              region?: T;
-              highlight?: T;
-              title?: T;
-              subtitleV2?: T;
-              emailContact?:
-                | T
-                | {
-                    email?: T;
-                  };
-              whatsappContact?:
-                | T
-                | {
-                    phone?: T;
-                  };
-              duration?: T;
-              location?: T;
-            };
-      };
   layout?:
     | T
     | {
+        defaultHero?: T | DefaultHeroBlockSelect<T>;
         manifiesto?: T | ManifiestoBlockSelect<T>;
         laRuta?: T | LaRutaBlockSelect<T>;
         routeMap?: T | RouteMapBlockSelect<T>;
@@ -1261,6 +1236,36 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DefaultHeroBlock_select".
+ */
+export interface DefaultHeroBlockSelect<T extends boolean = true> {
+  imagenesDeFondo?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  region?: T;
+  highlight?: T;
+  title?: T;
+  subtitleV2?: T;
+  emailContact?:
+    | T
+    | {
+        email?: T;
+      };
+  whatsappContact?:
+    | T
+    | {
+        phone?: T;
+      };
+  duration?: T;
+  location?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

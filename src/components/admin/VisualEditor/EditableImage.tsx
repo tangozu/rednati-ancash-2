@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { useField, useListDrawer } from '@payloadcms/ui'
+import { ImagePlus } from 'lucide-react'
 
 type Props = {
   children: React.ReactNode
@@ -39,7 +40,7 @@ export const EditableImage: React.FC<Props> = ({ children, className, path }) =>
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.opacity = '1'
-          e.currentTarget.style.background = 'rgba(0,0,0,0.35)'
+          e.currentTarget.style.background = 'rgba(40,24,16,0.45)'
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.opacity = '0'
@@ -51,15 +52,17 @@ export const EditableImage: React.FC<Props> = ({ children, className, path }) =>
           style={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            height: 40,
-            width: 40,
+            gap: 8,
+            padding: '0.6rem 1rem',
             borderRadius: '9999px',
-            background: 'white',
-            fontSize: 18,
+            background: 'var(--color-cream, #794737)',
+            color: 'var(--color-bg, #fff7e0)',
+            fontSize: 13,
+            fontWeight: 600,
           }}
         >
-          ✎
+          <ImagePlus size={16} />
+          Cambiar imagen
         </span>
       </button>
       <ListDrawer
