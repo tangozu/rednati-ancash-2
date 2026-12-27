@@ -18,6 +18,7 @@ import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { env } from '@/lib/env'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -78,8 +79,7 @@ export default buildConfig({
   editor: defaultLexical,
   db: mongooseAdapter({
     // Mongoose-specific arguments go here.
-    // URL is required.
-    url: process.env.MONGODB_URI || '',
+    url: env.MONGODB_URI,
     connectOptions: {
       maxPoolSize: 5
     }
@@ -107,14 +107,14 @@ export default buildConfig({
           disableLocalStorage: true
         }
       },
-      bucket: process.env.R2_BUCKET_NAME || '',
+      bucket: env.R2_BUCKET_NAME,
       config: {
         credentials: {
-          accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
-          secretAccessKey: process.env.R2_ACCESS_KEY_SECRET || '',
+          accessKeyId: env.R2_ACCESS_KEY_ID,
+          secretAccessKey: env.R2_ACCESS_KEY_SECRET,
         },
         region: 'auto',
-        endpoint: process.env.R2_ENDPOINT || ''
+        endpoint: env.R2_ENDPOINT
       }
     }),
     imageConverterPlugin({
@@ -175,7 +175,7 @@ export default buildConfig({
     }),
   ],
   globals: [Header, Footer, SocialLinks],
-  secret: process.env.PAYLOAD_SECRET,
+  secret: env.PAYLOAD_SECRET,
   sharp,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
@@ -186,8 +186,7 @@ export default buildConfig({
         // Allow logged in users to execute this endpoint (default)
         if (req.user) return true
 
-        const secret = process.env.CRON_SECRET
-        if (!secret) return false
+        const secret = env.CRON_SECRET
 
         // If there is no logged in user, then check
         // for the Vercel Cron secret to be present as an

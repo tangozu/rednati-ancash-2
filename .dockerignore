@@ -1,0 +1,33 @@
+# Secrets: `next build` can read `.env` via `dotenv`; excluding it (and all
+# variants) keeps local/dev secrets out of the build context and image.
+# `.env.example` is re-included — it's a template with no real values.
+.env
+.env.*
+!.env.example
+
+# Dependencies and build artifacts (reinstalled / regenerated inside the image)
+node_modules
+.next
+.direnv
+
+# Version control and tooling metadata
+.git
+.gitignore
+.envrc
+
+# Local media/database state (bind-mounted or regenerated, never shipped)
+blob_storage
+.mongo
+
+# Not needed at build/runtime
+tests
+playwright-report
+playwright.config.ts
+vitest.config.mts
+vitest.setup.ts
+*.md
+!README.md
+README_IMAGES
+.vscode
+.idea
+tsconfig.tsbuildinfo
