@@ -7,6 +7,7 @@ import './tailwind-utilities.css'
 import { InAdminPanelProvider } from '@/utilities/InAdminPanelContext'
 import { AdminBlockRenderer } from './AdminBlockRenderer'
 import { EditorSidebar } from './EditorSidebar'
+import { SiteChrome } from './SiteChrome'
 import { useActiveTab } from './useActiveTab'
 
 /**
@@ -84,6 +85,11 @@ export const VisualEditor: React.FC = () => {
         html[data-visual-editor-takeover] .collection-edit__main-wrapper > :last-child { width: 100% !important; max-width: none !important; }
         html[data-visual-editor-takeover] .tabs-field__content-wrap { display: none !important; }
 
+        /* The real Header is position: fixed (it's meant to float over the page as you
+           scroll) — left alone here it'd pin to the admin viewport and cover Payload's own
+           toolbar instead of sitting at the top of the preview like it does on the real site. */
+        .visual-editor-blocks header { position: static !important; }
+
         /* EditableText sets data-placeholder but nothing rendered it — empty editable fields
            looked identical to "this block has no text here", not "click to add text". Also
            matches ":has(> br:only-child)" — deleting all text from a contentEditable leaves a
@@ -128,6 +134,7 @@ export const VisualEditor: React.FC = () => {
         <>
           <EditorSidebar />
           <div className="visual-editor-blocks">
+            <SiteChrome slot="header" />
             {rows.map((row, i) => (
               <AdminBlockRenderer
                 key={row.id ?? i}
@@ -136,6 +143,7 @@ export const VisualEditor: React.FC = () => {
                 fieldPath={`layout.${i}`}
               />
             ))}
+            <SiteChrome slot="footer" />
           </div>
         </>
       )}
