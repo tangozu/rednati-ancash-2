@@ -11,6 +11,9 @@ import { EmailButton } from '@/components/Buttons/emailButton'
 import { WhatsappButton } from '@/components/Buttons/whatsappButton'
 import RichText from '@/components/RichText'
 import { cn } from '@/utilities/ui'
+import { EditableText } from '@/components/admin/VisualEditor/EditableText'
+import { EditableRichText } from '@/components/admin/VisualEditor/EditableRichText'
+import { useInAdminPanel } from '@/utilities/InAdminPanelContext'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -43,7 +46,9 @@ const scrollVariants: Variants = {
   visible: { opacity: 1, transition: { duration: 1, ease: EASE, delay: 3.2 } },
 }
 
-export const DefaultHero: React.FC<DefaultHeroBlockProps & HTMLAttributes<HTMLElement>> = ({
+export const DefaultHero: React.FC<
+  DefaultHeroBlockProps & HTMLAttributes<HTMLElement> & { fieldPath?: string }
+> = ({
   imagenesDeFondo,
   highlight,
   title,
@@ -54,7 +59,11 @@ export const DefaultHero: React.FC<DefaultHeroBlockProps & HTMLAttributes<HTMLEl
   location,
   id,
   className,
+  fieldPath,
 }) => {
+  const inAdminPanel = useInAdminPanel()
+  const editing = inAdminPanel && Boolean(fieldPath)
+
   return (
     <section
       id={id}
@@ -101,7 +110,16 @@ export const DefaultHero: React.FC<DefaultHeroBlockProps & HTMLAttributes<HTMLEl
               animate="visible"
               variants={metaVariants}
             >
-              <span className="text-xs uppercase tracking-[0.28em] text-cream">{highlight}</span>
+              {editing ? (
+                <EditableText
+                  as="span"
+                  className="text-xs uppercase tracking-[0.28em] text-cream"
+                  path={`${fieldPath}.highlight`}
+                  placeholder="Destacado…"
+                />
+              ) : (
+                <span className="text-xs uppercase tracking-[0.28em] text-cream">{highlight}</span>
+              )}
             </motion.div>
 
             <motion.h1
@@ -110,7 +128,11 @@ export const DefaultHero: React.FC<DefaultHeroBlockProps & HTMLAttributes<HTMLEl
               animate="visible"
               variants={titleVariants}
             >
-              {title}
+              {editing ? (
+                <EditableText as="span" path={`${fieldPath}.title`} placeholder="Título…" />
+              ) : (
+                title
+              )}
             </motion.h1>
 
             <motion.div
@@ -119,13 +141,21 @@ export const DefaultHero: React.FC<DefaultHeroBlockProps & HTMLAttributes<HTMLEl
               animate="visible"
               variants={subVariants}
             >
-              {subtitleV2 && (
-                <RichText
-                  data={subtitleV2}
-                  enableProse={false}
-                  enableGutter={false}
+              {editing ? (
+                <EditableRichText
                   className="wrap-break-word font-body text-earth-accent text-base md:text-lg leading-relaxed"
+                  path={`${fieldPath}.subtitleV2`}
+                  placeholder="Subtítulo…"
                 />
+              ) : (
+                subtitleV2 && (
+                  <RichText
+                    data={subtitleV2}
+                    enableProse={false}
+                    enableGutter={false}
+                    className="wrap-break-word font-body text-earth-accent text-base md:text-lg leading-relaxed"
+                  />
+                )
               )}
             </motion.div>
 
@@ -150,8 +180,27 @@ export const DefaultHero: React.FC<DefaultHeroBlockProps & HTMLAttributes<HTMLEl
               <div className="animate-scroll-line absolute inset-x-0 top-0 h-full bg-earth" />
             </div>
             <div className=" flex flex-col items-end gap-1.5 text-right sm:bottom-8 sm:right-8 md:bottom-10 md:right-10">
-              <span className="text-xs uppercase tracking-[0.2em] text-cream">{duration}</span>
-              <span className="text-xs uppercase tracking-[0.2em] text-cream">{location}</span>
+              {editing ? (
+                <>
+                  <EditableText
+                    as="span"
+                    className="text-xs uppercase tracking-[0.2em] text-cream"
+                    path={`${fieldPath}.duration`}
+                    placeholder="Duración…"
+                  />
+                  <EditableText
+                    as="span"
+                    className="text-xs uppercase tracking-[0.2em] text-cream"
+                    path={`${fieldPath}.location`}
+                    placeholder="Ubicación…"
+                  />
+                </>
+              ) : (
+                <>
+                  <span className="text-xs uppercase tracking-[0.2em] text-cream">{duration}</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-cream">{location}</span>
+                </>
+              )}
             </div>
           </motion.div>
         </div>

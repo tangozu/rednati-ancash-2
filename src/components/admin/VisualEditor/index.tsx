@@ -6,6 +6,12 @@ import { useFormFields } from '@payloadcms/ui'
 import './tailwind-utilities.css'
 import { HeroAdminPreview } from '@/heros/DefaultHero/AdminPreview'
 import { SeccionesBlock } from '@/blocks/Secciones/Component'
+import { ManifiestoBlock } from '@/blocks/Manifiesto/Component'
+import { LaRutaBlock } from '@/blocks/LaRuta/Component'
+import { ExpedicionBlock } from '@/blocks/Expedicion/Component'
+import { LineaTrabajoBlock } from '@/blocks/LineaTrabajo/Component'
+import { ContactoBlock } from '@/blocks/Contacto/Component'
+import { GaleriaAdminPreview } from '@/blocks/Galeria/AdminPreview'
 import { InAdminPanelProvider } from '@/utilities/InAdminPanelContext'
 import { cn } from '@/utilities/ui'
 import { EditorSidebar } from './EditorSidebar'
@@ -25,12 +31,16 @@ import { useActiveTab } from './useActiveTab'
  * Payload's admin sets the page's own root `font-size` to 13px (its own UI density), but
  * every block component's Tailwind classes are `rem`-based assuming the site's real root —
  * the browser default 16px, which the site never overrides (see `globals.css`). `rem` is
- * always relative to the *root* element, not the nearest ancestor, so nothing short of
- * overriding `html`'s font-size actually fixes it — scoped to the takeover attribute so it
- * only kicks in once the real document form (which assumes the 13px base) is hidden.
- * Without this, every rem-sized thing in the preview — carousel arrow buttons, blur radius,
- * `aspect-3/4`'s mobile/desktop breakpoint math, spacing — renders ~19% smaller than it
- * actually does on the public site, since 13/16 ≈ 0.8125.
+ * always relative to the *root* element, not the nearest ancestor, so without a fix every
+ * rem-sized thing in the preview — carousel arrow buttons, blur radius, `aspect-3/4`'s
+ * mobile/desktop breakpoint math, spacing — would render ~19% smaller than it actually does
+ * on the public site (13/16 ≈ 0.8125). An earlier version of this fix set `font-size: 16px`
+ * on `html` itself, which also recomputed every *other* rem-sized thing on the page relative
+ * to that new root — including Payload's own Title field and gutters, which pushed the title
+ * input far outside the viewport. `zoom` on just `.visual-editor-blocks` below gets the same
+ * visual result (rem still resolves against the real 13px root, then the whole subtree is
+ * scaled as a final rendering step) without touching anything outside this component's own
+ * markup.
  *
  * The Hero used to be its own tab (a separate `hero` field); it's a regular `defaultHero`
  * block in `layout` now, so there's no special-casing for it here beyond which component
@@ -47,11 +57,12 @@ import { useActiveTab } from './useActiveTab'
  * Replacing the real Content field form also removes the blocks field's own add/remove row
  * controls — `EditorSidebar` stands in for those while the Content tab is active.
  *
- * Proof-of-concept phase: only the `secciones` block type renders its real, in-place
- * editable component (`SeccionesBlock` branches on `useInAdminPanel()` to swap in
- * `SeccionesAdminItem`). The Hero and every other block type render read-only (live data,
- * no inline editing yet) — rolling out the same editable pattern everywhere is the planned
- * follow-up once this is verified.
+ * Every block type except `routeMap` and `book` has inline editing now, each branching on
+ * `useInAdminPanel()` the same way `SeccionesBlock` originally did. `routeMap` is a GPS/map
+ * widget fed by a server-side query (select/filterOptions/checkbox-gated data, not a display
+ * gallery), and `book` nests its own pages-of-blocks structure (managed from the sidebar —
+ * see `PaginasManager` — but not rendered inline in the canvas); both still fall through to
+ * the placeholder below.
  */
 export const VisualEditor: React.FC = () => {
   const rows = useFormFields(([fields]) => fields?.layout?.rows) ?? []
@@ -69,10 +80,11 @@ export const VisualEditor: React.FC = () => {
       <style>{`
         .document-fields__sidebar-wrap { display: none !important; }
 
+        .visual-editor-blocks { zoom: calc(16 / 13); }
+
         /* Content active: collapse the tab panel (replaced below by the real page render)
            but keep the tab nav bar itself so SEO stays one click away. Stack it above the
            full-width page instead of squeezing beside it. */
-        html[data-visual-editor-takeover] { font-size: 16px; }
         html[data-visual-editor-takeover] .collection-edit__main-wrapper { flex-direction: column !important; align-items: stretch !important; }
         html[data-visual-editor-takeover] .collection-edit__main { width: 100% !important; max-width: none !important; flex: 0 0 auto !important; }
         html[data-visual-editor-takeover] .collection-edit__main-wrapper > :last-child { width: 100% !important; max-width: none !important; }
@@ -98,6 +110,22 @@ export const VisualEditor: React.FC = () => {
           opacity: 0.5;
           pointer-events: none;
         }
+
+        /* EditableRichText computes emptiness in JS (its contentEditable holds a <p><br></p>,
+           not a bare <br>, so the :empty/:has rule above doesn't match it) and toggles this
+           attribute itself rather than relying on a CSS structural selector. */
+        html[data-visual-editor-takeover] [data-placeholder][data-empty='true'] {
+          display: block;
+          min-height: 1.4em;
+          outline: 1px dashed color-mix(in srgb, var(--color-cream, #794737) 50%, transparent);
+          outline-offset: 4px;
+          border-radius: 2px;
+        }
+        html[data-visual-editor-takeover] [data-placeholder][data-empty='true']::before {
+          content: attr(data-placeholder);
+          opacity: 0.5;
+          pointer-events: none;
+        }
       `}</style>
       {/* Only renders while Content is active — otherwise this sits beside the SEO tab's own
           form like an unwanted live-preview pane, since this component is unconditionally
@@ -105,7 +133,7 @@ export const VisualEditor: React.FC = () => {
       {activeTab === 'Content' && (
         <>
           <EditorSidebar />
-          <div>
+          <div className="visual-editor-blocks">
             {rows.map((row, i) => {
               const blockType = row.blockType
               const bg = i % 2 === 1 ? 'bg-bg' : 'bg-panel'
@@ -124,6 +152,38 @@ export const VisualEditor: React.FC = () => {
                     className={cn('py-24', bg)}
                   />
                 )
+              }
+
+              // Every editing branch below reads its real values live via useField/
+              // useFormFields bound to fieldPath, ignoring whatever's passed as props — these
+              // are cast to a minimal shape rather than satisfying each component's full
+              // (often `required: true`) field types, which the editing path never reads.
+              const fieldPath = `layout.${i}`
+              type AdminOnlyProps = { className?: string; fieldPath?: string }
+
+              if (blockType === 'manifiesto') {
+                const Block = ManifiestoBlock as unknown as React.FC<AdminOnlyProps>
+                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
+              }
+              if (blockType === 'laRuta') {
+                const Block = LaRutaBlock as unknown as React.FC<AdminOnlyProps>
+                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
+              }
+              if (blockType === 'expedicion') {
+                const Block = ExpedicionBlock as unknown as React.FC<AdminOnlyProps>
+                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
+              }
+              if (blockType === 'lineaTrabajo') {
+                const Block = LineaTrabajoBlock as unknown as React.FC<AdminOnlyProps>
+                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
+              }
+              if (blockType === 'contacto') {
+                const Block = ContactoBlock as unknown as React.FC<AdminOnlyProps>
+                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
+              }
+              if (blockType === 'galeria') {
+                const Block = GaleriaAdminPreview as unknown as React.FC<AdminOnlyProps>
+                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
               }
 
               return (

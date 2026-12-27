@@ -56,6 +56,7 @@ export const HeroAdminPreview: React.FC<{ fieldPath: string; id?: string }> = ({
       ))}
       <DefaultHero
         {...data}
+        fieldPath={fieldPath}
         id={id}
         imagenesDeFondo={
           imageRows.map((row, i) => ({ id: row.id, image: resolved[i] ?? null })) as never

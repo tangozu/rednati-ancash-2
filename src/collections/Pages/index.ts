@@ -65,6 +65,10 @@ export const Pages: CollectionConfig<'pages'> = {
       type: 'text',
       required: true,
     },
+    // Defaults to admin.position: 'sidebar' — moved alongside the title because the visual
+    // editor hides the whole document sidebar while the Content tab is active (see
+    // VisualEditor/index.tsx), which left the slug with no way to reach it at all.
+    slugField({ position: 'main' }),
     {
       type: 'tabs',
       tabs: [
@@ -112,7 +116,6 @@ export const Pages: CollectionConfig<'pages'> = {
         position: 'sidebar',
       },
     },
-    slugField(),
   ],
   hooks: {
     afterChange: [revalidatePage],
