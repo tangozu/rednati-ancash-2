@@ -14,6 +14,7 @@ import { cn } from '@/utilities/ui'
 import { EditableText } from '@/components/admin/VisualEditor/EditableText'
 import { EditableRichText } from '@/components/admin/VisualEditor/EditableRichText'
 import { useInAdminPanel } from '@/utilities/InAdminPanelContext'
+import { EditableHeroCarousel } from './EditableHeroCarousel'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -69,35 +70,40 @@ export const DefaultHero: React.FC<
       id={id}
       className={cn('relative min-h-screen w-full overflow-hidden bg-bg text-cream', className)}
     >
-      {imagenesDeFondo && imagenesDeFondo.length > 0 && (
-        <Carousel
-          variant="slide"
-          autoplay
-          autoplayDelay={5000}
-          showArrows={false}
-          ariaLabel="Imágenes destacadas"
-          className="absolute inset-0"
-          slides={imagenesDeFondo.map(
-            (entry, i) =>
-              typeof entry.image === 'object' &&
-              entry.image && (
-                <motion.div
-                  key={entry.id ?? i}
-                  className="h-full w-full"
-                  initial="hidden"
-                  animate="visible"
-                  variants={imgVariants}
-                >
-                  <Media
-                    imgClassName="h-full w-full object-cover"
-                    videoClassName="object-cover object-center h-full w-full"
-                    priority
-                    resource={entry.image}
-                  />
-                </motion.div>
-              ),
-          )}
-        />
+      {editing ? (
+        <EditableHeroCarousel path={`${fieldPath}.imagenesDeFondo`} />
+      ) : (
+        imagenesDeFondo &&
+        imagenesDeFondo.length > 0 && (
+          <Carousel
+            variant="slide"
+            autoplay
+            autoplayDelay={5000}
+            showArrows={false}
+            ariaLabel="Imágenes destacadas"
+            className="absolute inset-0"
+            slides={imagenesDeFondo.map(
+              (entry, i) =>
+                typeof entry.image === 'object' &&
+                entry.image && (
+                  <motion.div
+                    key={entry.id ?? i}
+                    className="h-full w-full"
+                    initial="hidden"
+                    animate="visible"
+                    variants={imgVariants}
+                  >
+                    <Media
+                      imgClassName="h-full w-full object-cover"
+                      videoClassName="object-cover object-center h-full w-full"
+                      priority
+                      resource={entry.image}
+                    />
+                  </motion.div>
+                ),
+            )}
+          />
+        )
       )}
 
       <div className="mx-auto container ">

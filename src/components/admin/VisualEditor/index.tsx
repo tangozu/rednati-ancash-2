@@ -87,8 +87,13 @@ export const VisualEditor: React.FC = () => {
 
         /* The real Header is position: fixed (it's meant to float over the page as you
            scroll) — left alone here it'd pin to the admin viewport and cover Payload's own
-           toolbar instead of sitting at the top of the preview like it does on the real site. */
-        .visual-editor-blocks header { position: static !important; }
+           toolbar instead of sitting at the top of the preview like it does on the real site.
+           relative, not static: the mobile nav's dropdown panel is position: absolute with
+           z-index: 50 — that only wins against content painted after it (the Hero's carousel,
+           etc.) if the header itself is a positioned element forming its own stacking
+           context; static can't carry a z-index at all, so the dropdown fell back to painting
+           in plain DOM order and ended up underneath. */
+        .visual-editor-blocks header { position: relative !important; z-index: 50; }
 
         /* EditableText sets data-placeholder but nothing rendered it — empty editable fields
            looked identical to "this block has no text here", not "click to add text". Also
