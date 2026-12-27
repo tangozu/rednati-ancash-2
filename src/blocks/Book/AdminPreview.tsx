@@ -36,7 +36,8 @@ export const BookAdminPreview: React.FC<{ className?: string; fieldPath: string 
     const paginaPath = `${paginasPath}.${i}`
     const contenidoRows = contenidoRowsByPagina[i] ?? []
     return {
-      label: '', // PillNav renders `label` as plain text; EditableLabel below replaces it inline.
+      label: '', // overwritten below in EditableBookClient with the live field value
+      labelPath: `${paginaPath}.label`,
       anchorIds: [],
       content: (
         <div className="flex flex-col gap-8">
@@ -74,8 +75,10 @@ export const BookAdminPreview: React.FC<{ className?: string; fieldPath: string 
 }
 
 /**
- * `BookClient`'s pill tabs render `page.label` as static text — swapped here for an inline
- * input bound to that page's real field so renaming a tab doesn't require the sidebar.
+ * `BookClient` reads `page.label` directly for display (inactive pills, scroll anchors, …);
+ * the active pill itself becomes directly editable via `labelPath` (see `PillNav` in
+ * `BookClient.tsx`). Both need the current value, so this resolves it from form state here
+ * rather than leaving it as the empty string `AdminPreview`'s map set above.
  */
 const EditableBookClient: React.FC<{ fieldPath: string; pages: BookPage[]; rowCount: number }> = ({
   fieldPath,
