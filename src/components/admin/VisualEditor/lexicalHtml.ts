@@ -83,7 +83,8 @@ function escapeHtml(text: string): string {
 function inlineNodeToHtml(node: LexicalInline): string {
   if (node.type === 'link') {
     const inner = node.children.map(inlineNodeToHtml).join('')
-    return `<a data-link-fields="${escapeHtml(JSON.stringify(node.fields))}" href="#">${inner}</a>`
+    const href = typeof node.fields.url === 'string' ? node.fields.url : '#'
+    return `<a data-link-fields="${escapeHtml(JSON.stringify(node.fields))}" href="${escapeHtml(href)}">${inner}</a>`
   }
   let html = escapeHtml(node.text)
   if (node.format & FORMAT_CODE) html = `<code>${html}</code>`

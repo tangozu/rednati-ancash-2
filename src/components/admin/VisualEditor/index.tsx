@@ -4,16 +4,8 @@ import React, { useEffect } from 'react'
 import { useFormFields } from '@payloadcms/ui'
 
 import './tailwind-utilities.css'
-import { HeroAdminPreview } from '@/heros/DefaultHero/AdminPreview'
-import { SeccionesBlock } from '@/blocks/Secciones/Component'
-import { ManifiestoBlock } from '@/blocks/Manifiesto/Component'
-import { LaRutaBlock } from '@/blocks/LaRuta/Component'
-import { ExpedicionBlock } from '@/blocks/Expedicion/Component'
-import { LineaTrabajoBlock } from '@/blocks/LineaTrabajo/Component'
-import { ContactoBlock } from '@/blocks/Contacto/Component'
-import { GaleriaAdminPreview } from '@/blocks/Galeria/AdminPreview'
 import { InAdminPanelProvider } from '@/utilities/InAdminPanelContext'
-import { cn } from '@/utilities/ui'
+import { AdminBlockRenderer } from './AdminBlockRenderer'
 import { EditorSidebar } from './EditorSidebar'
 import { useActiveTab } from './useActiveTab'
 
@@ -57,12 +49,14 @@ import { useActiveTab } from './useActiveTab'
  * Replacing the real Content field form also removes the blocks field's own add/remove row
  * controls — `EditorSidebar` stands in for those while the Content tab is active.
  *
- * Every block type except `routeMap` and `book` has inline editing now, each branching on
- * `useInAdminPanel()` the same way `SeccionesBlock` originally did. `routeMap` is a GPS/map
+ * Every block type except `routeMap` has inline editing now, each branching on
+ * `useInAdminPanel()` the same way `SeccionesBlock` originally did — `routeMap` is a GPS/map
  * widget fed by a server-side query (select/filterOptions/checkbox-gated data, not a display
- * gallery), and `book` nests its own pages-of-blocks structure (managed from the sidebar —
- * see `PaginasManager` — but not rendered inline in the canvas); both still fall through to
- * the placeholder below.
+ * gallery) and falls through to the placeholder below. `book` renders its real page-tab UI
+ * (`BookAdminPreview`), with its nested `contenido` blocks reusing this same per-block-type
+ * switch (`AdminBlockRenderer`) — adding pages/blocks to a book still goes through the
+ * sidebar's `PaginasManager`, since that's the only place with room for add/remove/reorder
+ * controls, but the content itself is live and editable here.
  */
 export const VisualEditor: React.FC = () => {
   const rows = useFormFields(([fields]) => fields?.layout?.rows) ?? []
@@ -134,67 +128,14 @@ export const VisualEditor: React.FC = () => {
         <>
           <EditorSidebar />
           <div className="visual-editor-blocks">
-            {rows.map((row, i) => {
-              const blockType = row.blockType
-              const bg = i % 2 === 1 ? 'bg-bg' : 'bg-panel'
-
-              if (blockType === 'defaultHero') {
-                return <HeroAdminPreview key={row.id ?? i} fieldPath={`layout.${i}`} />
-              }
-
-              if (blockType === 'secciones') {
-                return (
-                  <SeccionesBlock
-                    key={row.id ?? i}
-                    blockType="secciones"
-                    fieldPath={`layout.${i}`}
-                    items={[]}
-                    className={cn('py-24', bg)}
-                  />
-                )
-              }
-
-              // Every editing branch below reads its real values live via useField/
-              // useFormFields bound to fieldPath, ignoring whatever's passed as props — these
-              // are cast to a minimal shape rather than satisfying each component's full
-              // (often `required: true`) field types, which the editing path never reads.
-              const fieldPath = `layout.${i}`
-              type AdminOnlyProps = { className?: string; fieldPath?: string }
-
-              if (blockType === 'manifiesto') {
-                const Block = ManifiestoBlock as unknown as React.FC<AdminOnlyProps>
-                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
-              }
-              if (blockType === 'laRuta') {
-                const Block = LaRutaBlock as unknown as React.FC<AdminOnlyProps>
-                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
-              }
-              if (blockType === 'expedicion') {
-                const Block = ExpedicionBlock as unknown as React.FC<AdminOnlyProps>
-                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
-              }
-              if (blockType === 'lineaTrabajo') {
-                const Block = LineaTrabajoBlock as unknown as React.FC<AdminOnlyProps>
-                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
-              }
-              if (blockType === 'contacto') {
-                const Block = ContactoBlock as unknown as React.FC<AdminOnlyProps>
-                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
-              }
-              if (blockType === 'galeria') {
-                const Block = GaleriaAdminPreview as unknown as React.FC<AdminOnlyProps>
-                return <Block key={row.id ?? i} fieldPath={fieldPath} className={cn('py-24', bg)} />
-              }
-
-              return (
-                <div
-                  key={row.id ?? i}
-                  className={cn('py-24 px-6 text-center text-sm opacity-60', bg)}
-                >
-                  Vista previa aún no disponible en el editor visual para este bloque ({blockType})
-                </div>
-              )
-            })}
+            {rows.map((row, i) => (
+              <AdminBlockRenderer
+                key={row.id ?? i}
+                bg={i % 2 === 1 ? 'bg-bg' : 'bg-panel'}
+                blockType={row.blockType}
+                fieldPath={`layout.${i}`}
+              />
+            ))}
           </div>
         </>
       )}

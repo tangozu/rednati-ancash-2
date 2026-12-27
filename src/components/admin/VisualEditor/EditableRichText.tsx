@@ -2,7 +2,7 @@
 
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { useField } from '@payloadcms/ui'
-import { Bold, Italic, Underline } from 'lucide-react'
+import { Bold, Italic, Link2, Underline, Unlink } from 'lucide-react'
 
 import { htmlElementToLexical, isLexicalEmpty, lexicalToHtml, type LexicalRoot } from './lexicalHtml'
 
@@ -50,6 +50,19 @@ export const EditableRichText: React.FC<Props> = ({ className, path, placeholder
     commit()
   }
 
+  const addLink = () => {
+    const url = window.prompt('URL del enlace (https://…)')
+    if (!url) return
+    document.execCommand('createLink', false, url)
+    // execCommand only sets `href` — lexicalHtml.ts reads link fields from a
+    // `data-link-fields` attribute (see its htmlElementToLexical), so tag whatever anchor(s)
+    // it just created (any without that attribute yet; existing links already carry one).
+    ref.current?.querySelectorAll('a:not([data-link-fields])').forEach((a) => {
+      a.setAttribute('data-link-fields', JSON.stringify({ linkType: 'custom', newTab: false, url }))
+    })
+    commit()
+  }
+
   return (
     <div style={{ position: 'relative' }}>
       {focused && (
@@ -72,14 +85,16 @@ export const EditableRichText: React.FC<Props> = ({ className, path, placeholder
           }}
         >
           {[
-            { command: 'bold', Icon: Bold, label: 'Negrita' },
-            { command: 'italic', Icon: Italic, label: 'Cursiva' },
-            { command: 'underline', Icon: Underline, label: 'Subrayado' },
-          ].map(({ command, Icon, label }) => (
+            { Icon: Bold, label: 'Negrita', onClick: () => exec('bold') },
+            { Icon: Italic, label: 'Cursiva', onClick: () => exec('italic') },
+            { Icon: Underline, label: 'Subrayado', onClick: () => exec('underline') },
+            { Icon: Link2, label: 'Agregar enlace', onClick: addLink },
+            { Icon: Unlink, label: 'Quitar enlace', onClick: () => exec('unlink') },
+          ].map(({ Icon, label, onClick }) => (
             <button
               aria-label={label}
-              key={command}
-              onClick={() => exec(command)}
+              key={label}
+              onClick={onClick}
               style={{
                 alignItems: 'center',
                 background: 'none',
