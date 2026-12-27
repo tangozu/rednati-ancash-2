@@ -10,6 +10,11 @@ import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import { applyMediaEdit } from './MediaEdits/hooks/applyMediaEdit'
+import { clampUploadEditsCrop } from './MediaEdits/hooks/clampUploadEditsCrop'
+import { deleteOrphanedEdit } from './MediaEdits/hooks/deleteOrphanedEdit'
+import { redirectCreateCropToEdit } from './MediaEdits/hooks/redirectCreateCropToEdit'
+import { redirectReplaceToEdit } from './MediaEdits/hooks/redirectReplaceToEdit'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -23,7 +28,43 @@ export const Media: CollectionConfig = {
     read: anyone,
     update: authenticated,
   },
+  hooks: {
+    beforeOperation: [clampUploadEditsCrop],
+    beforeChange: [redirectReplaceToEdit],
+    afterChange: [redirectCreateCropToEdit],
+    afterRead: [applyMediaEdit],
+    afterDelete: [deleteOrphanedEdit],
+  },
+  endpoints: [
+    {
+      // The visual editor's admin preview resolves bare media IDs from form state via a
+      // plain REST fetch (see src/heros/DefaultHero/AdminPreview.tsx, Secciones/AdminItem.tsx).
+      // `GET /api/media/:id` carries this request's own `payloadAPI: 'REST'`, which
+      // `applyMediaEdit` deliberately skips (see that hook's comment) — so it was showing the
+      // original image instead of the active edit. Calling `findByID` without forwarding
+      // `req` makes it build a fresh local request (payloadAPI defaults to `'local'` only
+      // when not already set), so the edit swap applies, matching what the public site sees.
+      handler: async (req) => {
+        const id = req.routeParams?.id as string
+        const doc = await req.payload.findByID({ collection: 'media', id, depth: 0 })
+        return Response.json(doc)
+      },
+      method: 'get',
+      path: '/:id/with-edit',
+    },
+  ],
   fields: [
+    {
+      name: 'mediaEditStatus',
+      type: 'ui',
+      label: 'Estado de edición',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: '@/components/admin/MediaEditStatus#MediaEditStatus',
+        },
+      },
+    },
     {
       name: 'alt',
       type: 'text',

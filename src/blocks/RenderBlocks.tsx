@@ -12,8 +12,10 @@ import { LineaTrabajoBlock } from '@/blocks/LineaTrabajo/Component'
 import { ManifiestoBlock } from '@/blocks/Manifiesto/Component'
 import { RouteMapBlock } from '@/blocks/RouteMap/Component'
 import { SeccionesBlock } from '@/blocks/Secciones/Component'
+import { DefaultHero } from '@/heros/DefaultHero'
 
 const blockComponents = {
+  defaultHero: DefaultHero,
   manifiesto: ManifiestoBlock,
   laRuta: LaRutaBlock,
   routeMap: RouteMapBlock,
@@ -36,6 +38,10 @@ const fullBleedBlockTypes = new Set([
   'contacto',
   'book',
 ])
+
+// The Hero renders its own full-viewport background/spacing — it never gets the
+// padding/alternating-background treatment every other block does.
+const heroBlockTypes = new Set(['defaultHero'])
 
 type RenderableBlock = {
   blockType: string
@@ -74,6 +80,13 @@ export const RenderBlocks: React.FC<{
                     {/* @ts-expect-error there may be some mismatch between the expected types here */}
                     <Block {...block} id={anchorId} />
                   </div>
+                )
+              }
+
+              if (heroBlockTypes.has(blockType)) {
+                return (
+                  // @ts-expect-error there may be some mismatch between the expected types here
+                  <Block {...block} key={index} id={anchorId} />
                 )
               }
 

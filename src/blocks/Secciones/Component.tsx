@@ -1,3 +1,5 @@
+'use client'
+
 import React, { HTMLAttributes } from 'react'
 
 import type { SeccionesBlock as SeccionesBlockProps } from '@/payload-types'
@@ -7,12 +9,25 @@ import { Carousel } from '@/components/Carousel'
 import { cn } from '@/utilities/ui'
 import { ClipReveal, Reveal } from '@/components/Reveal'
 import RichText from '@/components/RichText'
+import { useFormFields } from '@payloadcms/ui'
+import { useInAdminPanel } from '@/utilities/InAdminPanelContext'
+import { SeccionesAdminItem } from './AdminItem'
 
-export const SeccionesBlock: React.FC<SeccionesBlockProps & HTMLAttributes<HTMLElement>> = ({
-  items,
-  className,
-  id,
-}) => {
+type Props = SeccionesBlockProps &
+  HTMLAttributes<HTMLElement> & {
+    /** Base form path for this block row (e.g. `layout.2`) — only used in the visual editor. */
+    fieldPath?: string
+  }
+
+export const SeccionesBlock: React.FC<Props> = ({ items, className, id, fieldPath }) => {
+  const inAdminPanel = useInAdminPanel()
+
+  if (inAdminPanel && fieldPath) {
+    return (
+      <SeccionesAdminBlock className={className} id={id} itemsPath={`${fieldPath}.items`} />
+    )
+  }
+
   return (
     <section id={id} className={cn(className)}>
       <div className="mx-auto container flex flex-col gap-24">
@@ -39,7 +54,8 @@ export const SeccionesBlock: React.FC<SeccionesBlockProps & HTMLAttributes<HTMLE
                   {item.media && item.media.length === 1 && item.media[0]?.image && typeof item.media[0].image === 'object' && (
                     <Media
                       fill
-                      imgClassName="h-full w-full object-cover object-center transition-transform duration-[3s] ease-out hover:scale-[1.03]"
+                      objectFit="contain-blur"
+                      imgClassName="transition-transform duration-[3s] ease-out hover:scale-[1.03]"
                       resource={item.media[0].image}
                     />
                   )}
@@ -55,12 +71,9 @@ export const SeccionesBlock: React.FC<SeccionesBlockProps & HTMLAttributes<HTMLE
                         (entry, i) =>
                           entry.image &&
                           typeof entry.image === 'object' && (
-                            <Media
-                              key={entry.id ?? i}
-                              fill
-                              imgClassName="h-full w-full object-cover object-center"
-                              resource={entry.image}
-                            />
+                            <div key={entry.id ?? i} className="relative h-full w-full">
+                              <Media fill objectFit="contain-blur" resource={entry.image} />
+                            </div>
                           ),
                       )}
                     />
@@ -103,6 +116,24 @@ export const SeccionesBlock: React.FC<SeccionesBlockProps & HTMLAttributes<HTMLE
             </div>
           )
         })}
+      </div>
+    </section>
+  )
+}
+
+const SeccionesAdminBlock: React.FC<{ className?: string; id?: string; itemsPath: string }> = ({
+  className,
+  id,
+  itemsPath,
+}) => {
+  const rows = useFormFields(([fields]) => fields?.[itemsPath]?.rows) ?? []
+
+  return (
+    <section id={id} className={cn(className)}>
+      <div className="mx-auto container flex flex-col gap-24">
+        {rows.map((row, i) => (
+          <SeccionesAdminItem key={row.id ?? i} itemPath={`${itemsPath}.${i}`} />
+        ))}
       </div>
     </section>
   )

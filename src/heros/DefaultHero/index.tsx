@@ -1,15 +1,20 @@
 'use client'
 
-import React from 'react'
+import React, { HTMLAttributes } from 'react'
 import { motion, type Variants } from 'framer-motion'
 
-import type { Page } from '@/payload-types'
+import type { DefaultHeroBlock as DefaultHeroBlockProps } from '@/payload-types'
 
 import { Media } from '@/components/Media'
 import { Carousel } from '@/components/Carousel'
 import { EmailButton } from '@/components/Buttons/emailButton'
 import { WhatsappButton } from '@/components/Buttons/whatsappButton'
 import RichText from '@/components/RichText'
+import { cn } from '@/utilities/ui'
+import { EditableText } from '@/components/admin/VisualEditor/EditableText'
+import { EditableRichText } from '@/components/admin/VisualEditor/EditableRichText'
+import { useInAdminPanel } from '@/utilities/InAdminPanelContext'
+import { EditableHeroCarousel } from './EditableHeroCarousel'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -42,38 +47,63 @@ const scrollVariants: Variants = {
   visible: { opacity: 1, transition: { duration: 1, ease: EASE, delay: 3.2 } },
 }
 
-export const DefaultHero: React.FC<Page['hero']> = ({ defaultHeroFields }) => {
+export const DefaultHero: React.FC<
+  DefaultHeroBlockProps & HTMLAttributes<HTMLElement> & { fieldPath?: string }
+> = ({
+  imagenesDeFondo,
+  highlight,
+  title,
+  subtitleV2,
+  emailContact,
+  whatsappContact,
+  duration,
+  location,
+  id,
+  className,
+  fieldPath,
+}) => {
+  const inAdminPanel = useInAdminPanel()
+  const editing = inAdminPanel && Boolean(fieldPath)
+
   return (
-    <section className="relative min-h-screen w-full overflow-hidden bg-bg text-cream">
-      {defaultHeroFields?.imagenesDeFondo && defaultHeroFields.imagenesDeFondo.length > 0 && (
-        <Carousel
-          variant="slide"
-          autoplay
-          autoplayDelay={5000}
-          showArrows={false}
-          ariaLabel="Imágenes destacadas"
-          className="absolute inset-0"
-          slides={defaultHeroFields.imagenesDeFondo.map(
-            (entry, i) =>
-              typeof entry.image === 'object' &&
-              entry.image && (
-                <motion.div
-                  key={entry.id ?? i}
-                  className="h-full w-full"
-                  initial="hidden"
-                  animate="visible"
-                  variants={imgVariants}
-                >
-                  <Media
-                    imgClassName="h-full w-full object-cover"
-                    videoClassName="object-cover object-center h-full w-full"
-                    priority
-                    resource={entry.image}
-                  />
-                </motion.div>
-              ),
-          )}
-        />
+    <section
+      id={id}
+      className={cn('relative min-h-screen w-full overflow-hidden bg-bg text-cream', className)}
+    >
+      {editing ? (
+        <EditableHeroCarousel path={`${fieldPath}.imagenesDeFondo`} />
+      ) : (
+        imagenesDeFondo &&
+        imagenesDeFondo.length > 0 && (
+          <Carousel
+            variant="slide"
+            autoplay
+            autoplayDelay={5000}
+            showArrows={false}
+            ariaLabel="Imágenes destacadas"
+            className="absolute inset-0"
+            slides={imagenesDeFondo.map(
+              (entry, i) =>
+                typeof entry.image === 'object' &&
+                entry.image && (
+                  <motion.div
+                    key={entry.id ?? i}
+                    className="h-full w-full"
+                    initial="hidden"
+                    animate="visible"
+                    variants={imgVariants}
+                  >
+                    <Media
+                      imgClassName="h-full w-full object-cover"
+                      videoClassName="object-cover object-center h-full w-full"
+                      priority
+                      resource={entry.image}
+                    />
+                  </motion.div>
+                ),
+            )}
+          />
+        )
       )}
 
       <div className="mx-auto container ">
@@ -86,9 +116,16 @@ export const DefaultHero: React.FC<Page['hero']> = ({ defaultHeroFields }) => {
               animate="visible"
               variants={metaVariants}
             >
-              <span className="text-xs uppercase tracking-[0.28em] text-cream">
-                {defaultHeroFields?.highlight}
-              </span>
+              {editing ? (
+                <EditableText
+                  as="span"
+                  className="text-xs uppercase tracking-[0.28em] text-cream"
+                  path={`${fieldPath}.highlight`}
+                  placeholder="Destacado…"
+                />
+              ) : (
+                <span className="text-xs uppercase tracking-[0.28em] text-cream">{highlight}</span>
+              )}
             </motion.div>
 
             <motion.h1
@@ -97,7 +134,11 @@ export const DefaultHero: React.FC<Page['hero']> = ({ defaultHeroFields }) => {
               animate="visible"
               variants={titleVariants}
             >
-              {defaultHeroFields?.title && defaultHeroFields?.title}
+              {editing ? (
+                <EditableText as="span" path={`${fieldPath}.title`} placeholder="Título…" />
+              ) : (
+                title
+              )}
             </motion.h1>
 
             <motion.div
@@ -106,13 +147,21 @@ export const DefaultHero: React.FC<Page['hero']> = ({ defaultHeroFields }) => {
               animate="visible"
               variants={subVariants}
             >
-              {defaultHeroFields?.subtitleV2 && (
-                <RichText
-                  data={defaultHeroFields.subtitleV2}
-                  enableProse={false}
-                  enableGutter={false}
+              {editing ? (
+                <EditableRichText
                   className="wrap-break-word font-body text-earth-accent text-base md:text-lg leading-relaxed"
+                  path={`${fieldPath}.subtitleV2`}
+                  placeholder="Subtítulo…"
                 />
+              ) : (
+                subtitleV2 && (
+                  <RichText
+                    data={subtitleV2}
+                    enableProse={false}
+                    enableGutter={false}
+                    className="wrap-break-word font-body text-earth-accent text-base md:text-lg leading-relaxed"
+                  />
+                )
               )}
             </motion.div>
 
@@ -122,12 +171,8 @@ export const DefaultHero: React.FC<Page['hero']> = ({ defaultHeroFields }) => {
               animate="visible"
               variants={subVariants}
             >
-              {defaultHeroFields?.emailContact?.email && (
-                <EmailButton email={defaultHeroFields.emailContact.email} />
-              )}
-              {defaultHeroFields?.whatsappContact?.phone && (
-                <WhatsappButton phone={defaultHeroFields.whatsappContact.phone} />
-              )}
+              {emailContact?.email && <EmailButton email={emailContact.email} />}
+              {whatsappContact?.phone && <WhatsappButton phone={whatsappContact.phone} />}
             </motion.div>
           </div>
 
@@ -141,12 +186,27 @@ export const DefaultHero: React.FC<Page['hero']> = ({ defaultHeroFields }) => {
               <div className="animate-scroll-line absolute inset-x-0 top-0 h-full bg-earth" />
             </div>
             <div className=" flex flex-col items-end gap-1.5 text-right sm:bottom-8 sm:right-8 md:bottom-10 md:right-10">
-              <span className="text-xs uppercase tracking-[0.2em] text-cream">
-                {defaultHeroFields?.duration}
-              </span>
-              <span className="text-xs uppercase tracking-[0.2em] text-cream">
-                {defaultHeroFields?.location}
-              </span>
+              {editing ? (
+                <>
+                  <EditableText
+                    as="span"
+                    className="text-xs uppercase tracking-[0.2em] text-cream"
+                    path={`${fieldPath}.duration`}
+                    placeholder="Duración…"
+                  />
+                  <EditableText
+                    as="span"
+                    className="text-xs uppercase tracking-[0.2em] text-cream"
+                    path={`${fieldPath}.location`}
+                    placeholder="Ubicación…"
+                  />
+                </>
+              ) : (
+                <>
+                  <span className="text-xs uppercase tracking-[0.2em] text-cream">{duration}</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-cream">{location}</span>
+                </>
+              )}
             </div>
           </motion.div>
         </div>

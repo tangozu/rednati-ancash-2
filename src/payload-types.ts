@@ -70,6 +70,7 @@ export interface Config {
   collections: {
     pages: Page;
     media: Media;
+    'media-edits': MediaEdit;
     users: User;
     redirects: Redirect;
     exports: Export;
@@ -90,6 +91,7 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'media-edits': MediaEditsSelect<false> | MediaEditsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
@@ -177,42 +179,13 @@ export interface PayloadMcpApiKeyAuthOperations {
 export interface Page {
   id: string;
   title: string;
-  hero: {
-    type: 'default';
-    defaultHeroFields?: {
-      imagenesDeFondo: {
-        image: string | Media;
-        id?: string | null;
-      }[];
-      region: string;
-      highlight: string;
-      title: string;
-      subtitleV2: {
-        root: {
-          type: string;
-          children: {
-            type: any;
-            version: number;
-            [k: string]: unknown;
-          }[];
-          direction: ('ltr' | 'rtl') | null;
-          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-          indent: number;
-          version: number;
-        };
-        [k: string]: unknown;
-      };
-      emailContact: {
-        email: string;
-      };
-      whatsappContact?: {
-        phone?: string | null;
-      };
-      duration: string;
-      location: string;
-    };
-  };
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
   layout: (
+    | DefaultHeroBlock
     | ManifiestoBlock
     | LaRutaBlock
     | RouteMapBlock
@@ -232,14 +205,48 @@ export interface Page {
     description?: string | null;
   };
   publishedAt?: string | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DefaultHeroBlock".
+ */
+export interface DefaultHeroBlock {
+  imagenesDeFondo: {
+    image: string | Media;
+    id?: string | null;
+  }[];
+  region: string;
+  highlight: string;
+  title: string;
+  subtitleV2: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  emailContact: {
+    email: string;
+  };
+  whatsappContact?: {
+    phone?: string | null;
+  };
+  duration: string;
+  location: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'defaultHero';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -687,6 +694,98 @@ export interface BookBlock {
   blockType: 'book';
 }
 /**
+ * Versiones editadas de imágenes de la colección Media. El original nunca se modifica: borra esta edición para restaurarlo.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-edits".
+ */
+export interface MediaEdit {
+  id: string;
+  /**
+   * La imagen de la colección Media que esta edición reemplaza en el sitio.
+   */
+  originalMedia: string | Media;
+  prefix?: string | null;
+  imgConvertReprocess?: boolean | null;
+  /**
+   * Choose the image format for this upload
+   */
+  convertFormat?: 'webp' | null;
+  resizeMaxWidth?: number | null;
+  resizeMaxHeight?: number | null;
+  originalFilesize?: number | null;
+  imgConvertProcessed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    square?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    small?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    medium?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    xlarge?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -1033,6 +1132,10 @@ export interface PayloadLockedDocument {
         value: string | Media;
       } | null)
     | ({
+        relationTo: 'media-edits';
+        value: string | MediaEdit;
+      } | null)
+    | ({
         relationTo: 'users';
         value: string | User;
       } | null)
@@ -1106,40 +1209,12 @@ export interface PayloadMigration {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
-  hero?:
-    | T
-    | {
-        type?: T;
-        defaultHeroFields?:
-          | T
-          | {
-              imagenesDeFondo?:
-                | T
-                | {
-                    image?: T;
-                    id?: T;
-                  };
-              region?: T;
-              highlight?: T;
-              title?: T;
-              subtitleV2?: T;
-              emailContact?:
-                | T
-                | {
-                    email?: T;
-                  };
-              whatsappContact?:
-                | T
-                | {
-                    phone?: T;
-                  };
-              duration?: T;
-              location?: T;
-            };
-      };
+  generateSlug?: T;
+  slug?: T;
   layout?:
     | T
     | {
+        defaultHero?: T | DefaultHeroBlockSelect<T>;
         manifiesto?: T | ManifiestoBlockSelect<T>;
         laRuta?: T | LaRutaBlockSelect<T>;
         routeMap?: T | RouteMapBlockSelect<T>;
@@ -1158,11 +1233,39 @@ export interface PagesSelect<T extends boolean = true> {
         description?: T;
       };
   publishedAt?: T;
-  generateSlug?: T;
-  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DefaultHeroBlock_select".
+ */
+export interface DefaultHeroBlockSelect<T extends boolean = true> {
+  imagenesDeFondo?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  region?: T;
+  highlight?: T;
+  title?: T;
+  subtitleV2?: T;
+  emailContact?:
+    | T
+    | {
+        email?: T;
+      };
+  whatsappContact?:
+    | T
+    | {
+        phone?: T;
+      };
+  duration?: T;
+  location?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1355,6 +1458,105 @@ export interface MediaSelect<T extends boolean = true> {
   originalFilesize?: T;
   imgConvertProcessed?: T;
   folder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        square?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        small?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        medium?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        xlarge?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        og?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-edits_select".
+ */
+export interface MediaEditsSelect<T extends boolean = true> {
+  originalMedia?: T;
+  prefix?: T;
+  imgConvertReprocess?: T;
+  convertFormat?: T;
+  resizeMaxWidth?: T;
+  resizeMaxHeight?: T;
+  originalFilesize?: T;
+  imgConvertProcessed?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1895,7 +2097,7 @@ export interface TaskCreateCollectionExport {
     id: string;
     name: string;
     batchSize?: number | null;
-    collectionSlug: 'pages' | 'media' | 'users' | 'redirects' | 'exports' | 'imports';
+    collectionSlug: 'pages' | 'media' | 'media-edits' | 'users' | 'redirects' | 'exports' | 'imports';
     drafts?: ('yes' | 'no') | null;
     exportCollection: string;
     fields?: string[] | null;

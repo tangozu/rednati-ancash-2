@@ -1,13 +1,15 @@
-version: '3'
-
 services:
-  postgres:
-    image: postgres
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
     ports:
-      - '54320:5432'
+      - '27017:27017'
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_DB: your-database-name # THIS MUST MATCH YOUR DB NAME IN .env
-      POSTGRES_HOST_AUTH_METHOD: trust
-    env_file:
-      - .env
+      MONGO_INITDB_ROOT_USERNAME: rednati
+      MONGO_INITDB_ROOT_PASSWORD: rednati
+      MONGO_INITDB_DATABASE: rednati
+    volumes:
+      - mongodata:/data/db
+
+volumes:
+  mongodata:

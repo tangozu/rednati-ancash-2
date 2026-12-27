@@ -4,7 +4,7 @@ import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { Book } from '../../blocks/Book/config'
 import { contentBlocks } from '../../blocks/blockList'
-import { hero } from '@/heros/config'
+import { DefaultHero } from '@/heros/DefaultHero/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -15,7 +15,6 @@ import {
   MetaImageField,
   MetaTitleField,
   OverviewField,
-  PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 
 export const Pages: CollectionConfig<'pages'> = {
@@ -43,6 +42,15 @@ export const Pages: CollectionConfig<'pages'> = {
           req,
         }),
     },
+    components: {
+      views: {
+        edit: {
+          livePreview: {
+            Component: '@/components/admin/VisualEditor#VisualEditor',
+          },
+        },
+      },
+    },
     preview: (data, { req }) =>
       generatePreviewPath({
         slug: data?.slug as string,
@@ -57,19 +65,21 @@ export const Pages: CollectionConfig<'pages'> = {
       type: 'text',
       required: true,
     },
+    // Defaults to admin.position: 'sidebar' — moved alongside the title because the visual
+    // editor hides the whole document sidebar while the Content tab is active (see
+    // VisualEditor/index.tsx), which left the slug with no way to reach it at all.
+    slugField({ position: 'main' }),
     {
       type: 'tabs',
       tabs: [
-        {
-          fields: [hero],
-          label: 'Hero',
-        },
         {
           fields: [
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [...contentBlocks, Book],
+              // DefaultHero first so it's the default pick when adding the first block to a
+              // new page, and sorts to the top of the "add block" list.
+              blocks: [DefaultHero, ...contentBlocks, Book],
               required: true,
               admin: {
                 initCollapsed: true,
@@ -95,14 +105,6 @@ export const Pages: CollectionConfig<'pages'> = {
             }),
 
             MetaDescriptionField({}),
-            PreviewField({
-              // if the `generateUrl` function is configured
-              hasGenerateFn: true,
-
-              // field paths to match the target field for data
-              titlePath: 'meta.title',
-              descriptionPath: 'meta.description',
-            }),
           ],
         },
       ],
@@ -114,7 +116,6 @@ export const Pages: CollectionConfig<'pages'> = {
         position: 'sidebar',
       },
     },
-    slugField(),
   ],
   hooks: {
     afterChange: [revalidatePage],

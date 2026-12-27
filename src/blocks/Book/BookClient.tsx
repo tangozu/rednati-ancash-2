@@ -5,12 +5,16 @@ import { AnimatePresence, motion } from 'framer-motion'
 
 import { useLenis } from '@/providers/SmoothScroll'
 import { cn } from '@/utilities/ui'
+import { EditableText } from '@/components/admin/VisualEditor/EditableText'
+import { useInAdminPanel } from '@/utilities/InAdminPanelContext'
 import { registerBook, unregisterBook } from './bookRegistry'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
 export type BookPage = {
   label: string
+  /** Bound to an EditableText for the active pill in the visual editor; omitted on the public site. */
+  labelPath?: string
   anchorIds: string[]
   content: React.ReactNode
 }
@@ -80,6 +84,10 @@ export const BookClient: React.FC<{ pages: BookPage[] }> = ({ pages }) => {
   )
 }
 
+const pillClassName = cn(
+  'rounded-full px-5 py-2.5 font-mono text-xs uppercase tracking-[0.15em] transition-colors sm:text-sm',
+)
+
 const PillNav: React.FC<{
   pages: BookPage[]
   active: number
@@ -87,6 +95,8 @@ const PillNav: React.FC<{
   idPrefix: string
   panelId: string
 }> = ({ pages, active, onSelect, idPrefix, panelId }) => {
+  const inAdminPanel = useInAdminPanel()
+
   const onKeyDown = (e: React.KeyboardEvent, index: number) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault()
@@ -102,6 +112,29 @@ const PillNav: React.FC<{
     <div role="tablist" aria-label="Servicios" className="flex flex-wrap gap-3">
       {pages.map((page, index) => {
         const selected = index === active
+
+        // The active pill becomes directly editable instead of a plain button — nesting a
+        // contentEditable inside a real <button> is unreliable across browsers (buttons
+        // aren't meant to contain focusable/editable children), so this swaps the element
+        // type rather than just the content. Inactive pills stay plain buttons so clicking
+        // one still switches tabs; there's nothing to edit on a tab that isn't showing.
+        if (selected && inAdminPanel && page.labelPath) {
+          return (
+            <div
+              aria-selected={selected}
+              aria-controls={panelId}
+              id={`${idPrefix}-tab-${index}`}
+              key={index}
+              onKeyDown={(e) => onKeyDown(e, index)}
+              role="tab"
+              tabIndex={0}
+              className={cn(pillClassName, 'bg-earth text-bg')}
+            >
+              <EditableText as="span" path={page.labelPath} placeholder="Página…" />
+            </div>
+          )
+        }
+
         return (
           <button
             key={index}
@@ -114,7 +147,7 @@ const PillNav: React.FC<{
             onClick={() => onSelect(index)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
-              'rounded-full px-5 py-2.5 font-mono text-xs uppercase tracking-[0.15em] transition-colors sm:text-sm',
+              pillClassName,
               selected ? 'bg-earth text-bg' : 'bg-cream/10 text-cream hover:bg-cream/20',
             )}
           >
